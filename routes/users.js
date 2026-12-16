@@ -7,14 +7,18 @@ const ExpressError = require("../utils/ExpressError.js");
 const passport = require("passport");
 const { saveRidirectUrl } = require("../middlewear.js");
 //const {signupPage, signupForUserRegister, loginPage, loginAuthentication, logoutHere} =  require("../controllers/listings.js");
-const usersController = require("../controllers/users.js"); // Import the functions from the controller
+const usersController = require("../controllers/users.js");
+const {
+    loginLimiter,
+    signupLimiter
+} = require("../utils/rateLimiter"); // Import the functions from the controller
 
 
 
 router
 .route("/signup")
 .get(usersController.signupPage)
-.post(wrapAsync(usersController.signupForUserRegister) );
+.post( signupLimiter,wrapAsync(usersController.signupForUserRegister) );
 
 
 
@@ -22,6 +26,7 @@ router
 .route("/login")
 .get(usersController.loginPage)
 .post(
+  loginLimiter,
   saveRidirectUrl,
   passport.authenticate("local", {
   failureRedirect: "/users/login",

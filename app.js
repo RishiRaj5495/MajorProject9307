@@ -1,10 +1,24 @@
-  
-  if(process.env.NODE_ENV !== "production") {
-  require('dotenv').config();}
+const express = require("express");
 
-  
-  const express = require("express");
-  const app = express();
+if (process.env.NODE_ENV !== "production") {
+    require("dotenv").config();
+
+    const dns = require("dns");
+    dns.setServers(["1.1.1.1", "8.8.8.8"]);
+}
+
+const app = express();
+
+app.set("trust proxy", 1);
+
+const compression = require("compression");
+
+
+
+
+
+
+  app.use(compression());
   const mongoose = require("mongoose");
 
   const path = require("path");
@@ -16,8 +30,10 @@
   const ejsMate = require("ejs-mate");
   app.engine("ejs", ejsMate);
   app.use(express.static(path.join(__dirname, "/public")));
+  const { globalLimiter } = require("./utils/rateLimiter");
+  app.use(globalLimiter);
 
-const ExpressError = require("./utils/ExpressError.js"); 
+const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
 const MongoStore = require('connect-mongo');
 
@@ -41,21 +57,20 @@ console.log("error in session store",err);
 })
 
 
+
+
 const sessionOptions = {
-  store,
-secret : process.env.SECRET,
-  resave : false,         
-  saveUninitialized : true ,
-  cookie: {
-    expires: Date.now() + 7 * 24 * 60 * 60 * 1000, // 1 day
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 1 day
-    httpOnly: true, // Prevents client-side JavaScript from accessing the cookie
- 
-  },
-
-
+    store,
+    secret: process.env.SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax"
+    }
 };
-
 
 app.use(session(sessionOptions));
 app.use(flash());
@@ -64,40 +79,24 @@ app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate())); // Use the LocalStrategy for authentication
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
-// Middleware to set flash messages and user information in locals
-
-
-  // app.use(express.static(path.join(__dirname, "public")));
-// app.get("/", (req, res) => {
-//     res.send("I am on with positive vibes");
-//   });
 
 
 
 
 
-  
+
 app.use((req,res,next) => {
 
 res.locals.success = req.flash("success");
 res.locals.error = req.flash("error");
 res.locals.currentUser = req.user; // Set the current user in locals for use in views
 next();
-});      
+});
 
 
 
-   
 
 
-//   app.all("*", (req, res, next) => {
-//   // You can use 'throw' here, but it's not recommended in async code.
-//   // For synchronous code, 'throw' works:
-//   // throw new ExpressError("404, Page not found", 404);
-
-//   // However, in Express, it's better to use 'next' to pass errors to the error handler:
-//   next(new ExpressError("Page not found",404));
-// });
 
 
 
@@ -116,27 +115,86 @@ app.use("/users", usersRouter);
 const dbUrl = process.env.ATLAS_URL;
 
 
-  main()
-.then(() => {
-  console.log("MongoDb(webservices) connection successful Rishi Raj Chandra ");
-})
-.catch((err) => console.log (err));
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.ATLAS_URL);
 
+        console.log("MongoDB connected successfully");
+        console.log("Connected Database:", mongoose.connection.name);
 
+        const PORT = process.env.PORT || 8080;
 
+        const server = app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
 
+        server.on("error", (err) => {
+            console.error("HTTP SERVER ERROR:", err);
+        });
 
-async function main(){
-
-  await mongoose.connect(dbUrl);
-
-  
+    } catch (err) {
+        console.error("Server startup failed:", err);
+        process.exit(1);
+    }
 }
 
 
+//   main()
+// .then(() => {
+//   console.log("MongoDb(webservices) connection successful Rishi Raj Chandra ");
+// })
+// .catch((err) => console.log (err));
 
 
-// app.get("/listeningss", async (req, res) => { 
+
+
+
+// async function main(){
+
+//   await mongoose.connect(dbUrl);
+
+
+// }
+
+
+// async function startServer() {
+//     try {
+//         await mongoose.connect(process.env.ATLAS_URL);
+
+//         console.log("MongoDB connected successfully");
+
+//         app.listen(8080, () => {
+//             console.log("Server is running on port 8080");
+//         });
+
+//     } catch (err) {
+//         console.error("Server startup failed:", err);
+//         process.exit(1);
+//     }
+// }
+
+// startServer();
+
+// mongoose.connect(process.env.ATLAS_URL)
+//     .then(() => {
+//         const dbName = mongoose.connection.name;
+
+//         console.log("Connected Database:", dbName);
+
+//         if (dbName !== "stayfinder_benchmark") {
+//             console.error("Wrong database! Stopping benchmark.");
+//             process.exit(1);
+//         }
+
+//         console.log("Benchmark database verified.");
+//     })
+//     .catch((err) => {
+//         console.error("MongoDB connection failed:", err);
+//         process.exit(1);
+//     });
+
+
+// app.get("/listeningss", async (req, res) => {
 //   const createListing = new Listing({
 //     title: "The palace",
 //     description: "This is a beautiful palace",
@@ -154,7 +212,7 @@ async function main(){
 //   res.send(createListing);
 
 
-  
+
 // });
 
 
@@ -199,7 +257,7 @@ async function main(){
 
 // next(new ExpressError("Page not found",404));
 
-// }); 
+// });
 
 
 
@@ -225,8 +283,8 @@ app.use((err,req,res,next) =>{
 
 
 
+startServer();
 
-   
-  app.listen(8080, () => {
-    console.log("Server is running on port 8080");
-  });
+  // app.listen(8080, () => {
+  //   console.log("Server is running on port 8080");
+  // });

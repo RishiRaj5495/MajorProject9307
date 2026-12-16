@@ -157,6 +157,55 @@ align-items: center;
  <% } %>
 
  </div>
+
+
+
+<!-- Pagination -->
+<% if (totalPages > 1) { %>
+
+<div class="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-4 mb-4">
+
+    <% if (page > 1) { %>
+        <a href="/listings?page=<%= page - 1 %>"
+           class="btn btn-outline-dark">
+            Previous
+        </a>
+    <% } %>
+
+    <% if (page > 3) { %>
+        <a href="/listings?page=1" class="btn btn-outline-dark">1</a>
+        <span>...</span>
+    <% } %>
+
+    <% for (let i = Math.max(1, page - 2);
+              i <= Math.min(totalPages, page + 2); i++) { %>
+
+        <a href="/listings?page=<%= i %>"
+           class="btn <%= page === i ? 'btn-dark' : 'btn-outline-dark' %>">
+            <%= i %>
+        </a>
+
+    <% } %>
+
+    <% if (page < totalPages - 2) { %>
+        <span>...</span>
+        <a href="/listings?page=<%= totalPages %>"
+           class="btn btn-outline-dark">
+            <%= totalPages %>
+        </a>
+    <% } %>
+
+    <% if (page < totalPages) { %>
+        <a href="/listings?page=<%= page + 1 %>"
+           class="btn btn-outline-dark">
+            Next
+        </a>
+    <% } %>
+
+</div>
+
+<% } %>
+
  <script>
 let taxSwitch = document.getElementById("switchCheckReverse");
 taxSwitch.addEventListener("click", () => {
