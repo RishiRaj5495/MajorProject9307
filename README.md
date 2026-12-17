@@ -8,6 +8,26 @@ The project focuses on backend engineering, secure authentication, authorization
 
 [**View StayFinder**](https://majorproject9307.onrender.com)
 
+
+## 📸 Application Screenshots
+
+### Homepage
+![StayFinder Homepage](docs/images/homepage.png)
+
+### Property Details
+![Listing Details](docs/images/listing-details.png)
+
+### Interactive Map
+![Map Integration](docs/images/mapview.png)
+
+### Create Listing
+![Create Listing](docs/images/create-listing.png)
+
+
+### User Authentication
+![Login Page](docs/images/signup.png)
+![Login Page](docs/images/login.png)
+
 ## 🛠️ Tech Stack
 
 | Category | Technologies |
