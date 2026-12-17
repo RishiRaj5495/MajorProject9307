@@ -18,7 +18,7 @@ The project focuses on backend engineering, secure authentication, authorization
 ![Listing Details](docs/images/listing-details.png)
 
 ### Interactive Map
-![Map Integration](docs/images/mapview.png)
+![Map Integration](docs/images/map-integration.png)
 
 ### Create Listing
 ![Create Listing](docs/images/create-listing.png)
