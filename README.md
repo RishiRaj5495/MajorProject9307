@@ -25,7 +25,7 @@ The project focuses on backend engineering, secure authentication, authorization
 
 
 ### User Authentication
-![Login Page](docs/images/signup.png)
+![signup Page](docs/images/signup.png)
 ![Login Page](docs/images/login.png)
 
 ## 🛠️ Tech Stack
